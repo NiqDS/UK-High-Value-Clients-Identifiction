@@ -379,6 +379,11 @@ class Journal:
             previous = db.execute("SELECT * FROM order_journal WHERE id=?", (key,)).fetchone()
             if previous is None:
                 raise ValueError("Unknown order")
+            if exchange_id is not None:
+                if not isinstance(exchange_id, str) or not exchange_id.strip():
+                    raise ValueError("Invalid exchange order identity")
+                if previous["exchange_id"] not in (None, exchange_id):
+                    raise ValueError("Conflicting exchange order identity")
             for execution in executions:
                 result = self.apply_execution(key, execution, db)
                 if result:
